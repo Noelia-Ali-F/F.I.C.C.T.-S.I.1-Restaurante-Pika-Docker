@@ -1,0 +1,70 @@
+# Eliminar version ya que está obsoleto en Docker Compose v2
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: restaurante_mysql
+    environment:
+      MYSQL_DATABASE: restaurante_pika
+      MYSQL_ROOT_PASSWORD: Mysql2307***
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - restaurante_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  backend:
+    build: ./F.I.C.C.T.-S.I.1-Restaurante-Pika-Backend
+    container_name: restaurante_backend
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=django-insecure-s&zv4e&)ssi#evqoc%67d1tw5z+7v6*c*@w&(e6)09q7ot+*ej
+      - ALLOWED_HOSTS=127.0.0.1,localhost,backend
+      - DB_ENGINE=django.db.backends.mysql
+      - DB_NAME=restaurante_pika
+      - DB_USER=root
+      - DB_PASSWORD=Mysql2307***
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - CORS_ORIGIN_ALLOW_ALL=True
+      - CORS_ALLOW_CREDENTIALS=True
+    ports:
+      - "8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - restaurante_network
+    volumes:
+      - ./F.I.C.C.T.-S.I.1-Restaurante-Pika-Backend:/app
+    command: >
+      sh -c "cd /app/icard &&
+             python manage.py makemigrations &&
+             python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+
+  frontend:
+    build:
+      context: ./F.I.C.C.T.-S.I.1-Restaurante-Pika-Frontend
+      dockerfile: Dockerfile
+    container_name: restaurante_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - restaurante_network
+
+volumes:
+  mysql_data:
+
+networks:
+  restaurante_network:
+    driver: bridge

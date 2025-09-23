@@ -1,0 +1,403 @@
+.home-page {
+  overflow-x: hidden;
+
+  // Hero section animations
+  .ui.segment:first-child {
+    .ui.header:first-child {
+      animation: slideInFromLeft 1.2s ease-out;
+    }
+
+    .ui.header:nth-child(2) {
+      animation: slideInFromRight 1.2s ease-out 0.3s both;
+    }
+
+    .ui.button {
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      animation: bounceIn 1s ease-out 0.8s both;
+
+      &:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 12px 25px rgba(0,0,0,0.3);
+      }
+
+      &:active {
+        transform: translateY(-1px) scale(1.02);
+      }
+    }
+  }
+
+  // Section reveal animations
+  .section-animate {
+    opacity: 1;
+    transform: translateY(0);
+    transition: all 0.8s ease-out;
+
+    &.hidden {
+      opacity: 0;
+      transform: translateY(50px);
+    }
+
+    &.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  // Card animations
+  .ui.card {
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    animation: fadeInScale 0.6s ease-out;
+
+    &:hover {
+      transform: translateY(-8px) rotateY(5deg);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    }
+
+    .content {
+      .header {
+        transition: color 0.3s ease;
+      }
+
+      &:hover .header {
+        color: #d2691e !important;
+      }
+    }
+  }
+
+  // Image animations
+  .ui.image {
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.5s;
+    }
+
+    &:hover {
+      transform: scale(1.08) rotate(2deg);
+
+      &::before {
+        left: 100%;
+      }
+    }
+  }
+
+  // Price animations
+  .price {
+    font-size: 1.4em;
+    font-weight: bold;
+    color: #e74c3c !important;
+    transition: all 0.3s ease;
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(45deg, #e74c3c, #f39c12);
+      transition: width 0.3s ease;
+    }
+
+    &:hover {
+      transform: scale(1.1);
+      text-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+
+      &::after {
+        width: 100%;
+      }
+    }
+  }
+
+  // Loading animation for cards
+  .loading-card {
+    animation: pulse 2s infinite;
+  }
+
+  // Responsive adjustments
+  @media (max-width: 768px) {
+    .ui.segment:first-child {
+      .ui.header:first-child {
+        font-size: 2.5em !important;
+      }
+
+      .ui.header:nth-child(2) {
+        font-size: 1.3em !important;
+      }
+
+      .ui.button.huge {
+        font-size: 1.2em !important;
+        margin-bottom: 1em;
+      }
+    }
+
+    .ui.grid .column {
+      text-align: center;
+    }
+  }
+
+  // Background patterns
+  .ui.segment:nth-child(even) {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  }
+
+  // Custom animations
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideInFromLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-100px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slideInFromRight {
+    from {
+      opacity: 0;
+      transform: translateX(100px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes bounceIn {
+    0% {
+      opacity: 0;
+      transform: scale(0.3) translateY(50px);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.05) translateY(-10px);
+    }
+    70% {
+      transform: scale(0.9) translateY(0);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  @keyframes fadeInScale {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(210, 105, 30, 0.7);
+    }
+    70% {
+      box-shadow: 0 0 0 10px rgba(210, 105, 30, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(210, 105, 30, 0);
+    }
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: -1000px 0;
+    }
+    100% {
+      background-position: 1000px 0;
+    }
+  }
+
+  // Food section styling
+  .food-section {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+    color: #333 !important;
+
+    .ui.header {
+      color: #2c3e50 !important;
+    }
+
+    p {
+      color: #495057 !important;
+    }
+
+    h3 {
+      color: #2c3e50 !important;
+    }
+  }
+
+  // Weekly menu special styling
+  .ui.segment:nth-child(4) {
+    .ui.card {
+      border-top: 3px solid #d2691e;
+
+      .header {
+        background: linear-gradient(45deg, #d2691e, #ff6b35);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+    }
+  }
+
+  // Footer styling enhancements
+  .ui.segment.inverted:last-child {
+    background: linear-gradient(135deg, #232526 0%, #414345 100%) !important;
+  }
+
+  // Button styling with enhanced effects
+  .ui.button.primary {
+    background: linear-gradient(45deg, #667eea, #764ba2) !important;
+    border: none;
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    &:hover {
+      background: linear-gradient(45deg, #5a6fd8, #6a4190) !important;
+
+      &::before {
+        left: 100%;
+      }
+    }
+
+    &:active {
+      transform: translateY(1px);
+    }
+  }
+
+  .ui.button.secondary {
+    background: linear-gradient(45deg, #f093fb, #f5576c) !important;
+    border: none;
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    &:hover {
+      background: linear-gradient(45deg, #e582fc, #f04759) !important;
+
+      &::before {
+        left: 100%;
+      }
+    }
+
+    &:active {
+      transform: translateY(1px);
+    }
+  }
+
+  // Enhanced grid animations
+  .ui.grid .column {
+    .ui.card {
+      opacity: 1;
+      transform: translateY(0);
+      transition: all 0.6s ease;
+
+      &.animate-in {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      &.animate-out {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+    }
+  }
+
+  // Loading states
+  .loading-shimmer {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  // Floating elements
+  .floating {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  // Interactive price effects
+  .price-container {
+    position: relative;
+    display: inline-block;
+
+    &:hover .price {
+      animation: priceGlow 0.3s ease forwards;
+    }
+  }
+
+  @keyframes priceGlow {
+    0% {
+      text-shadow: 0 0 5px rgba(231, 76, 60, 0.5);
+    }
+    100% {
+      text-shadow: 0 0 20px rgba(231, 76, 60, 0.8);
+    }
+  }
+
+  // Staggered card animations
+  .ui.card:nth-child(1) { animation-delay: 0.1s; }
+  .ui.card:nth-child(2) { animation-delay: 0.2s; }
+  .ui.card:nth-child(3) { animation-delay: 0.3s; }
+  .ui.card:nth-child(4) { animation-delay: 0.4s; }
+  .ui.card:nth-child(5) { animation-delay: 0.5s; }
+  .ui.card:nth-child(6) { animation-delay: 0.6s; }
+  .ui.card:nth-child(7) { animation-delay: 0.7s; }
+}

@@ -1,0 +1,349 @@
+.admin-dashboard {
+  padding: 10px;
+  max-width: none;
+  margin: 0;
+  width: calc(100vw - 140px);
+  margin-left: 100px;
+  margin-right: 40px;
+
+  @media (min-width: 769px) {
+    width: calc(100vw - 280px);
+    margin-left: 240px;
+    padding: 15px;
+  }
+
+  @media (min-width: 1025px) {
+    width: calc(100vw - 340px);
+    margin-left: 300px;
+    padding: 20px;
+  }
+
+  .dashboard-title {
+    margin-bottom: 30px !important;
+    color: #2c3e50;
+
+    i.icon {
+      color: #3498db;
+    }
+  }
+
+  // Statistics Grid
+  .stats-grid {
+    margin-bottom: 30px !important;
+
+    .stat-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: none !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+
+      &:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+      }
+
+      .content {
+        text-align: center;
+        padding: 25px 20px !important;
+      }
+
+      .statistic {
+        margin: 0 auto !important;
+
+        .value {
+          font-size: 2.5rem !important;
+          font-weight: bold;
+
+          i.icon {
+            margin-right: 10px;
+          }
+        }
+
+        .label {
+          font-size: 1.1rem !important;
+          color: #666;
+          margin-top: 10px !important;
+        }
+      }
+
+      .stat-change {
+        margin-top: 15px;
+        font-weight: bold;
+        font-size: 0.9rem;
+
+        &.positive {
+          color: #27ae60;
+        }
+
+        &.negative {
+          color: #e74c3c;
+        }
+
+        &.neutral {
+          color: #95a5a6;
+        }
+      }
+    }
+  }
+
+  // Main Content
+  .main-content {
+    .recent-orders {
+      padding: 25px !important;
+      border-radius: 10px !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+
+      h3 {
+        color: #2c3e50;
+        margin-bottom: 20px !important;
+
+        i.icon {
+          color: #f39c12;
+        }
+      }
+
+      .responsive-table-container {
+        overflow-x: auto;
+
+        .responsive-table {
+          border-radius: 8px !important;
+          overflow: hidden;
+          min-width: 600px;
+
+          thead th {
+            background: #f8f9fa !important;
+            color: #2c3e50 !important;
+            font-weight: 600;
+            border: none !important;
+          }
+
+          tbody td {
+            border-top: 1px solid #e9ecef !important;
+            padding: 12px !important;
+          }
+
+          tbody tr:hover {
+            background: #f8f9fa !important;
+          }
+        }
+      }
+    }
+
+    .performance-card {
+      padding: 25px !important;
+      border-radius: 10px !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+
+      h3 {
+        color: #2c3e50;
+        margin-bottom: 25px !important;
+
+        i.icon {
+          color: #27ae60;
+        }
+      }
+
+      .metric {
+        margin-bottom: 25px;
+
+        label {
+          display: block;
+          margin-bottom: 8px;
+          font-weight: 600;
+          color: #2c3e50;
+          font-size: 0.95rem;
+        }
+
+        .ui.progress {
+          margin-bottom: 5px !important;
+
+          .bar {
+            border-radius: 10px !important;
+          }
+        }
+
+        .metric-value {
+          font-size: 0.9rem;
+          color: #666;
+          font-weight: 500;
+        }
+      }
+
+      .quick-actions {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #e9ecef;
+
+        h4 {
+          margin-bottom: 15px !important;
+          color: #2c3e50;
+        }
+
+        .ui.buttons {
+          .button {
+            border-radius: 6px !important;
+            font-weight: 500;
+
+            &:first-child {
+              border-radius: 6px 0 0 6px !important;
+            }
+
+            &:last-child {
+              border-radius: 0 6px 6px 0 !important;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 1200px) {
+  .admin-dashboard {
+    // Padding already handled in main rule
+
+    .stats-grid .stat-card .statistic .value {
+      font-size: 2.2rem !important;
+    }
+
+    .recent-orders .responsive-table-container .responsive-table {
+      min-width: 550px;
+    }
+  }
+}
+
+@media (max-width: 992px) {
+  .admin-dashboard {
+    .stats-grid {
+      .column {
+        width: 50% !important;
+        margin-bottom: 15px;
+      }
+    }
+
+    .main-content {
+      .column {
+        width: 100% !important;
+        margin-bottom: 20px;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-dashboard {
+    // Padding already handled in main rule
+
+    .stats-grid {
+      .column {
+        width: 100% !important;
+        margin-bottom: 15px;
+      }
+
+      .stat-card {
+        .statistic .value {
+          font-size: 2rem !important;
+        }
+      }
+    }
+
+    .recent-orders {
+      padding: 15px !important;
+
+      .responsive-table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+
+        .responsive-table {
+          font-size: 0.9rem !important;
+          min-width: 500px;
+        }
+      }
+    }
+
+    .performance-card {
+      padding: 15px !important;
+
+      .quick-actions .ui.buttons {
+        .button {
+          font-size: 0.9rem !important;
+          padding: 8px 12px !important;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-dashboard {
+    .dashboard-title {
+      font-size: 1.8rem !important;
+      text-align: center;
+    }
+
+    .stats-grid .stat-card {
+      .statistic .value {
+        font-size: 1.8rem !important;
+      }
+
+      .content {
+        padding: 20px 15px !important;
+      }
+    }
+
+    .recent-orders .responsive-table-container .responsive-table {
+      font-size: 0.8rem !important;
+      min-width: 450px;
+    }
+
+    .performance-card .quick-actions .ui.buttons {
+      flex-direction: column;
+
+      .button {
+        width: 100% !important;
+        margin-bottom: 5px;
+        border-radius: 6px !important;
+      }
+    }
+  }
+}
+
+// Animation for cards
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-dashboard {
+  .stat-card,
+  .recent-orders,
+  .performance-card {
+    animation: fadeInUp 0.6s ease-out;
+  }
+
+  .stats-grid .column:nth-child(2) .stat-card {
+    animation-delay: 0.1s;
+  }
+
+  .stats-grid .column:nth-child(3) .stat-card {
+    animation-delay: 0.2s;
+  }
+
+  .stats-grid .column:nth-child(4) .stat-card {
+    animation-delay: 0.3s;
+  }
+
+  .recent-orders {
+    animation-delay: 0.4s;
+  }
+
+  .performance-card {
+    animation-delay: 0.5s;
+  }
+}

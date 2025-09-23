@@ -1,0 +1,183 @@
+import {BASE_API} from '../utils/constants';
+
+export async function registerApi(formValue) {
+  try {
+    const url = `${BASE_API}/api/users/`;
+    const params = {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: formValue.email.split('@')[0], // Use email prefix as username
+          email: formValue.email,
+          password: formValue.password,
+          is_active: true,
+          is_staff: false
+        }),
+    };
+    const response = await fetch(url, params);
+
+    if (response.status !== 201) {
+        const error = await response.json();
+        throw new Error(error.email?.[0] || error.username?.[0] || 'Error en el registro');
+    }
+    const result = await response.json();
+    return result;
+
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function loginApi(formValue) {
+  try {
+    const url = `${BASE_API}/api/auth/login/`;
+    const params = {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formValue),
+    };
+    const response = await fetch(url, params);
+
+    if (response.status !== 200) {
+        throw new Error('Usuario o contraseña incorrectos');
+    }
+    const result = await response.json();
+    return result;
+
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function getMeApi(token) {
+  try {
+    const url = `${BASE_API}/api/auth/me/`;
+    const params = {
+        
+        headers: {
+            
+            Authorization: `Bearer ${token}`,
+        },
+    };
+    const response = await fetch(url, params);
+
+    
+    const result = await response.json();
+    return result;
+
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function getUsersApi(token) {
+  try {
+    const url = `${BASE_API}/api/users/`;
+    const params = {
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    };
+    const response = await fetch(url, params);
+
+    console.log('getUsersApi response status:', response.status);
+
+    if (!response.ok) {
+        console.error('getUsersApi error:', response.status, response.statusText);
+        throw new Error(`Error ${response.status}: ${response.statusText}`);
+    }
+
+    const result = await response.json();
+    console.log('getUsersApi result:', result);
+    return result;
+  } catch (error) {
+    console.error('getUsersApi catch error:', error);
+    throw error;
+  }
+}
+
+export async function addUserApi(data, token){
+  try {
+    const url = `${BASE_API}/api/users/`;
+    const params = {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    };
+    const response = await fetch(url, params);
+    const result = await response.json();
+    return result;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function updateUserApi(id, data, token){
+  try {
+    const url = `${BASE_API}/api/users/${id}/`;
+    const params = {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    };
+    const response = await fetch(url, params);
+    const result = await response.json();
+    return result;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function deleteUserApi(id, token){
+  try {
+    console.log('deleteUserApi called with ID:', id, 'Token:', token ? 'Present' : 'Missing');
+
+    const url = `${BASE_API}/api/users/${id}/`;
+    const params = {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    };
+
+    console.log('DELETE request URL:', url);
+    console.log('DELETE request params:', params);
+
+    const response = await fetch(url, params);
+
+    console.log('DELETE response status:', response.status);
+    console.log('DELETE response ok:', response.ok);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('DELETE error response:', errorText);
+      throw new Error(`Error ${response.status}: ${response.statusText} - ${errorText}`);
+    }
+
+    // Check if there's a response body (some DELETE requests return empty)
+    const contentType = response.headers.get('content-type');
+    let result = null;
+
+    if (contentType && contentType.includes('application/json')) {
+      result = await response.json();
+    } else {
+      result = { success: true, message: 'User deleted successfully' };
+    }
+
+    console.log('DELETE result:', result);
+    return result;
+  } catch (error) {
+    console.error('deleteUserApi catch error:', error);
+    throw error;
+  }
+}

@@ -1,0 +1,93 @@
+.header-page-admin {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 10;
+    padding: 25px 30px 20px 30px; // Top Right Bottom Left spacing
+    margin-bottom: 10px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    border-bottom: 1px solid #e9ecef;
+
+    > h2 {
+        margin: 0;
+        color: #2c3e50;
+        font-weight: 600;
+        font-size: 1.8rem;
+    }
+
+    > div {
+        pointer-events: auto;
+        display: flex;
+        gap: 10px; // Space between buttons
+
+        .ui.button {
+            pointer-events: auto !important;
+            cursor: pointer !important;
+            padding: 12px 24px !important;
+            border-radius: 6px !important;
+            font-weight: 500 !important;
+            transition: all 0.3s ease !important;
+
+            &.primary {
+                background: linear-gradient(45deg, #667eea, #764ba2) !important;
+                border: none !important;
+                box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3) !important;
+
+                &:hover {
+                    transform: translateY(-2px) !important;
+                    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+                }
+            }
+
+            &.negative {
+                background: linear-gradient(45deg, #e74c3c, #c0392b) !important;
+                border: none !important;
+                box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3) !important;
+
+                &:hover {
+                    transform: translateY(-2px) !important;
+                    box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4) !important;
+                }
+            }
+        }
+    }
+
+    // Responsive design
+    @media (max-width: 768px) {
+        padding: 20px 15px 15px 15px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+
+        > h2 {
+            font-size: 1.5rem;
+        }
+
+        > div {
+            width: 100%;
+            justify-content: flex-end;
+
+            .ui.button {
+                padding: 10px 20px !important;
+                font-size: 0.9rem !important;
+            }
+        }
+    }
+
+    @media (max-width: 480px) {
+        padding: 15px 10px;
+
+        > div {
+            flex-direction: column;
+            width: 100%;
+
+            .ui.button {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+        }
+    }
+}
