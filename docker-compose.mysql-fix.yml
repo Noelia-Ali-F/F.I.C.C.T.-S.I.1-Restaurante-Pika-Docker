@@ -1,0 +1,87 @@
+# Docker Compose con MySQL alternativo para problemas de conectividad
+# Usa imagen oficial pero con configuraciones alternativas
+
+services:
+  mysql:
+    # Intentar con imagen MySQL alternativa más ligera
+    image: mysql:8.0-debian
+    container_name: restaurante_mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: restaurante_pika
+      MYSQL_ROOT_PASSWORD: Mysql2307***
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+      MYSQL_ROOT_HOST: '%'
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d
+    networks:
+      - restaurante_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pMysql2307***"]
+      timeout: 30s
+      retries: 15
+      interval: 10s
+      start_period: 40s
+    command: >
+      --default-authentication-plugin=mysql_native_password
+      --bind-address=0.0.0.0
+      --sql_mode=STRICT_TRANS_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO
+
+  backend:
+    build: ./F.I.C.C.T.-S.I.1-Restaurante-Pika-Backend
+    container_name: restaurante_backend
+    restart: always
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=django-insecure-s&zv4e&)ssi#evqoc%67d1tw5z+7v6*c*@w&(e6)09q7ot+*ej
+      - ALLOWED_HOSTS=127.0.0.1,localhost,backend
+      - DB_ENGINE=django.db.backends.mysql
+      - DB_NAME=restaurante_pika
+      - DB_USER=root
+      - DB_PASSWORD=Mysql2307***
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - CORS_ORIGIN_ALLOW_ALL=True
+      - CORS_ALLOW_CREDENTIALS=True
+    ports:
+      - "8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - restaurante_network
+    volumes:
+      - ./F.I.C.C.T.-S.I.1-Restaurante-Pika-Backend:/app
+    command: >
+      sh -c "cd /app/icard &&
+             echo 'Esperando MySQL...' &&
+             sleep 15 &&
+             python manage.py makemigrations &&
+             python manage.py migrate &&
+             python manage.py collectstatic --noinput &&
+             python manage.py runserver 0.0.0.0:8000"
+
+  frontend:
+    build:
+      context: ./F.I.C.C.T.-S.I.1-Restaurante-Pika-Frontend
+      dockerfile: Dockerfile
+    container_name: restaurante_frontend
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - restaurante_network
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  restaurante_network:
+    driver: bridge
