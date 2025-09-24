@@ -1,13 +1,22 @@
-# 🍽️ Restaurante Pika - Sistema de Gestión
+# 🍽️ Restaurante Pika - Sistema de Gestión + Newsletter
 
 [![Docker](https://img.shields.io/badge/Docker-Supported-blue?logo=docker)](https://docker.com)
 [![Django](https://img.shields.io/badge/Django-5.2.6-green?logo=django)](https://djangoproject.com)
 [![React](https://img.shields.io/badge/React-18.3.1-blue?logo=react)](https://reactjs.org)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-orange?logo=mysql)](https://mysql.com)
 
-Sistema completo de gestión para restaurantes con arquitectura moderna Frontend/Backend completamente dockerizada.
+Sistema completo de gestión para restaurantes con **sistema de newsletter** para clientes. Arquitectura moderna Frontend/Backend completamente dockerizada.
 
 ## ✨ Características
+
+### 🆕 **Sistema Newsletter** (NUEVO)
+- 📧 **Suscripción de clientes** para recibir menú del día
+- ✉️ **Confirmación por email** automática
+- 🔐 **Separación de usuarios** (clientes vs empleados)
+- 📊 **APIs REST documentadas** con Swagger
+- 🎨 **Interfaz intuitiva** diferenciada por tipo de usuario
+
+### 🏪 **Sistema de Gestión
 
 - 🔐 **Autenticación JWT** - Sistema seguro de usuarios
 - 📱 **Responsive Design** - Compatible con móviles y tablets
@@ -43,9 +52,11 @@ docker compose up -d --build
 ```
 
 ### 4️⃣ Acceder a la Aplicación
-- **🌐 Aplicación Web**: http://localhost:3000
+- **🌐 Página Principal**: http://localhost:3000
+- **📧 Newsletter Clientes**: http://localhost:3000/register
 - **🔧 API Backend**: http://localhost:8000
 - **👤 Panel Admin**: http://localhost:8000/admin/
+- **📚 API Documentation**: http://localhost:8000/docs (NUEVO)
 
 ## 👤 Credenciales por Defecto
 
