@@ -43,4 +43,5 @@ urlpatterns = [
     path('api/', include(router_user.urls)),
     path('api/', include('users.api.router')),
     path('api/', include(router_bitacora.urls)),
+    path('api/newsletter/', include('newsletter.api.router')),
 ]

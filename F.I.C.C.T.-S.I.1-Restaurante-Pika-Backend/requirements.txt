@@ -11,3 +11,7 @@ uritemplate==4.2.0
 PyMySQL==1.1.1
 python-dotenv==1.0.0
 cryptography==41.0.7
+social-auth-app-django==5.4.2
+python-social-auth==0.3.6
+requests==2.31.0
+PyJWT[crypto]==2.9.0

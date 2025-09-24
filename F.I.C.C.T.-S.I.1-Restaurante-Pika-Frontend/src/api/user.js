@@ -181,3 +181,104 @@ export async function deleteUserApi(id, token){
     throw error;
   }
 }
+
+// Social Authentication APIs
+export async function googleAuthApi(accessToken) {
+  try {
+    const url = `${BASE_API}/api/auth/google/`;
+    const params = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        access_token: accessToken
+      }),
+    };
+
+    const response = await fetch(url, params);
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Error en autenticación con Google');
+    }
+
+    return result;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function facebookAuthApi(accessToken) {
+  try {
+    const url = `${BASE_API}/api/auth/facebook/`;
+    const params = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        access_token: accessToken
+      }),
+    };
+
+    const response = await fetch(url, params);
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Error en autenticación con Facebook');
+    }
+
+    return result;
+  } catch (error) {
+    throw error;
+  }
+}
+
+// Newsletter APIs
+export async function subscribeNewsletterApi(formValue) {
+  try {
+    const url = `${BASE_API}/api/newsletter/subscribe/`;
+    const params = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(formValue),
+    };
+
+    const response = await fetch(url, params);
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || result.email?.[0] || 'Error en la suscripción');
+    }
+
+    return result;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function confirmNewsletterApi(token) {
+  try {
+    const url = `${BASE_API}/api/newsletter/confirm/?token=${token}`;
+    const params = {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    };
+
+    const response = await fetch(url, params);
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Error en la confirmación');
+    }
+
+    return result;
+  } catch (error) {
+    throw error;
+  }
+}

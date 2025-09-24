@@ -133,16 +133,16 @@ export function Home() {
               style={{ marginRight: '1em' }}
               onClick={() => navigate('/admin/login')}
             >
-              <Icon name="sign-in" />
-              Iniciar Sesión
+              <Icon name="lock" />
+              Acceso Personal
             </Button>
             <Button
               secondary
               size="huge"
               onClick={() => navigate('/register')}
             >
-              <Icon name="signup" />
-              Registrarse
+              <Icon name="mail outline" />
+              Newsletter Clientes
             </Button>
           </div>
         </Container>
