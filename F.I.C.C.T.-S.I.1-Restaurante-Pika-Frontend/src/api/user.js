@@ -1,4 +1,4 @@
-import {BASE_API, fetchWithTimeout, fetchWithRetry, isChromeMobile} from '../utils/constants';
+import {BASE_API, fetchWithTimeout, fetchWithRetry, fetchWithCache, isChromeMobile, getMobileBrowserInfo} from '../utils/constants';
 
 export async function registerApi(formValue) {
   try {
@@ -16,10 +16,8 @@ export async function registerApi(formValue) {
           is_staff: false
         }),
     };
-    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
-    const response = isChromeMobile() ?
-        await fetchWithRetry(url, params, 5) :
-        await fetchWithTimeout(url, params);
+    // Usar cache inteligente para optimizar rendimiento por plataforma
+    const response = await fetchWithCache(url, params);
 
     if (response.status !== 201) {
         const error = await response.json();
@@ -43,10 +41,8 @@ export async function loginApi(formValue) {
         },
         body: JSON.stringify(formValue),
     };
-    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
-    const response = isChromeMobile() ?
-        await fetchWithRetry(url, params, 5) :
-        await fetchWithTimeout(url, params);
+    // Usar cache inteligente para optimizar rendimiento por plataforma
+    const response = await fetchWithCache(url, params);
 
     if (response.status !== 200) {
         throw new Error('Usuario o contraseña incorrectos');
@@ -69,10 +65,8 @@ export async function getMeApi(token) {
             Authorization: `Bearer ${token}`,
         },
     };
-    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
-    const response = isChromeMobile() ?
-        await fetchWithRetry(url, params, 5) :
-        await fetchWithTimeout(url, params);
+    // Usar cache inteligente para optimizar rendimiento por plataforma
+    const response = await fetchWithCache(url, params);
 
     
     const result = await response.json();
@@ -91,10 +85,8 @@ export async function getUsersApi(token) {
             Authorization: `Bearer ${token}`,
         },
     };
-    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
-    const response = isChromeMobile() ?
-        await fetchWithRetry(url, params, 5) :
-        await fetchWithTimeout(url, params);
+    // Usar cache inteligente para optimizar rendimiento por plataforma
+    const response = await fetchWithCache(url, params);
 
     console.log('getUsersApi response status:', response.status);
 
@@ -123,10 +115,8 @@ export async function addUserApi(data, token){
       },
       body: JSON.stringify(data),
     };
-    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
-    const response = isChromeMobile() ?
-        await fetchWithRetry(url, params, 5) :
-        await fetchWithTimeout(url, params);
+    // Usar cache inteligente para optimizar rendimiento por plataforma
+    const response = await fetchWithCache(url, params);
     const result = await response.json();
     return result;
   } catch (error) {
@@ -145,10 +135,8 @@ export async function updateUserApi(id, data, token){
       },
       body: JSON.stringify(data),
     };
-    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
-    const response = isChromeMobile() ?
-        await fetchWithRetry(url, params, 5) :
-        await fetchWithTimeout(url, params);
+    // Usar cache inteligente para optimizar rendimiento por plataforma
+    const response = await fetchWithCache(url, params);
     const result = await response.json();
     return result;
   } catch (error) {
@@ -171,10 +159,8 @@ export async function deleteUserApi(id, token){
     console.log('DELETE request URL:', url);
     console.log('DELETE request params:', params);
 
-    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
-    const response = isChromeMobile() ?
-        await fetchWithRetry(url, params, 5) :
-        await fetchWithTimeout(url, params);
+    // Usar cache inteligente para optimizar rendimiento por plataforma
+    const response = await fetchWithCache(url, params);
 
     console.log('DELETE response status:', response.status);
     console.log('DELETE response ok:', response.ok);
@@ -217,10 +203,8 @@ export async function googleAuthApi(accessToken) {
       }),
     };
 
-    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
-    const response = isChromeMobile() ?
-        await fetchWithRetry(url, params, 5) :
-        await fetchWithTimeout(url, params);
+    // Usar cache inteligente para optimizar rendimiento por plataforma
+    const response = await fetchWithCache(url, params);
     const result = await response.json();
 
     if (!response.ok) {
@@ -246,10 +230,8 @@ export async function facebookAuthApi(accessToken) {
       }),
     };
 
-    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
-    const response = isChromeMobile() ?
-        await fetchWithRetry(url, params, 5) :
-        await fetchWithTimeout(url, params);
+    // Usar cache inteligente para optimizar rendimiento por plataforma
+    const response = await fetchWithCache(url, params);
     const result = await response.json();
 
     if (!response.ok) {
@@ -274,10 +256,8 @@ export async function subscribeNewsletterApi(formValue) {
       body: JSON.stringify(formValue),
     };
 
-    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
-    const response = isChromeMobile() ?
-        await fetchWithRetry(url, params, 5) :
-        await fetchWithTimeout(url, params);
+    // Usar cache inteligente para optimizar rendimiento por plataforma
+    const response = await fetchWithCache(url, params);
     const result = await response.json();
 
     if (!response.ok) {
@@ -300,10 +280,8 @@ export async function confirmNewsletterApi(token) {
       },
     };
 
-    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
-    const response = isChromeMobile() ?
-        await fetchWithRetry(url, params, 5) :
-        await fetchWithTimeout(url, params);
+    // Usar cache inteligente para optimizar rendimiento por plataforma
+    const response = await fetchWithCache(url, params);
     const result = await response.json();
 
     if (!response.ok) {

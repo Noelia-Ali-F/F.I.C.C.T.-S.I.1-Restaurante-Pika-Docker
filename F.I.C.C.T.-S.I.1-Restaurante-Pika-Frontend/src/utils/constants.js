@@ -73,50 +73,71 @@ export const getMobileBrowserInfo = () => {
     return { browser: 'unknown', isMobile: isMobileDevice() };
 };
 
-// Función helper para fetch con timeout y reintentos
+// Función helper para fetch optimizada por plataforma
 export const fetchWithTimeout = async (url, options = {}) => {
     const browserInfo = getMobileBrowserInfo();
     const controller = new AbortController();
 
-    // Timeout específico para Chrome móvil (más tiempo)
-    const timeout = browserInfo.browser === 'chrome' && browserInfo.isMobile ? 45000 : FETCH_CONFIG.timeout;
+    // Timeouts optimizados por plataforma
+    let timeout;
+    if (browserInfo.browser === 'chrome' && browserInfo.isMobile) {
+        timeout = 45000; // Chrome móvil: 45 segundos
+    } else if (browserInfo.isMobile) {
+        timeout = 20000; // Otros móviles: 20 segundos
+    } else {
+        timeout = 8000;  // Desktop: 8 segundos (rápido)
+    }
+
     const timeoutId = setTimeout(() => controller.abort(), timeout);
 
-    // Headers específicos para Chrome móvil
+    // Headers base optimizados
     let headers = {
         'Accept': 'application/json, text/plain, */*',
         'Content-Type': 'application/json',
-        'Cache-Control': 'no-cache',
-        'Pragma': 'no-cache',
         ...options.headers,
     };
 
-    // Headers específicos para Chrome móvil
-    if (browserInfo.browser === 'chrome' && browserInfo.isMobile) {
-        headers = {
-            ...headers,
-            'User-Agent': 'Mozilla/5.0 (Linux; Android 12; SM-G975F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.120 Mobile Safari/537.36',
-            'X-Requested-With': 'XMLHttpRequest',
-            'Origin': window.location.origin,
-            'Referer': window.location.href,
-            'Sec-Fetch-Mode': 'cors',
-            'Sec-Fetch-Site': 'cross-site',
-            'Sec-Fetch-Dest': 'empty',
-        };
-    }
-
-    const fetchOptions = {
+    // Configuración específica por plataforma
+    let fetchOptions = {
         ...options,
         signal: controller.signal,
         headers,
-        // Configuración específica para Chrome móvil
         mode: 'cors',
-        credentials: 'omit', // Chrome móvil es estricto con credentials
         redirect: 'follow',
     };
 
-    console.log(`🌍 Fetch para ${browserInfo.browser} móvil: ${browserInfo.isMobile}`);
-    console.log(`⏱️ Timeout: ${timeout}ms`);
+    // Configuración específica para móviles
+    if (browserInfo.isMobile) {
+        headers = {
+            ...headers,
+            'Cache-Control': 'no-cache',
+            'Pragma': 'no-cache',
+        };
+
+        // Configuración específica para Chrome móvil
+        if (browserInfo.browser === 'chrome') {
+            headers = {
+                ...headers,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Origin': window.location.origin,
+                'Sec-Fetch-Mode': 'cors',
+                'Sec-Fetch-Site': 'cross-site',
+                'Sec-Fetch-Dest': 'empty',
+            };
+            fetchOptions.credentials = 'omit';
+        }
+    } else {
+        // Configuración optimizada para desktop
+        headers = {
+            ...headers,
+            'Cache-Control': 'max-age=60', // Cache de 1 minuto en desktop
+        };
+        fetchOptions.credentials = 'same-origin';
+    }
+
+    fetchOptions.headers = headers;
+
+    console.log(`🌍 ${browserInfo.browser} ${browserInfo.isMobile ? 'móvil' : 'desktop'} - Timeout: ${timeout}ms`);
 
     try {
         const response = await fetch(url, fetchOptions);
@@ -124,7 +145,7 @@ export const fetchWithTimeout = async (url, options = {}) => {
         return response;
     } catch (error) {
         clearTimeout(timeoutId);
-        console.error(`❌ Error en ${browserInfo.browser} móvil:`, error.message);
+        console.error(`❌ Error en ${browserInfo.browser}:`, error.message);
         throw error;
     }
 };
@@ -186,4 +207,52 @@ export const fetchWithRetry = async (url, options = {}, maxRetries = 3) => {
     }
 
     throw lastError;
+};
+
+// Cache simple para requests GET en desktop
+const requestCache = new Map();
+
+// Función de fetch con cache inteligente
+export const fetchWithCache = async (url, options = {}) => {
+    const browserInfo = getMobileBrowserInfo();
+    const method = options.method || 'GET';
+
+    // Solo cachear GET requests en desktop
+    if (method === 'GET' && !browserInfo.isMobile) {
+        const cacheKey = `${url}_${JSON.stringify(options.headers || {})}`;
+        const cached = requestCache.get(cacheKey);
+
+        // Verificar si el cache es válido (30 segundos para desktop)
+        if (cached && (Date.now() - cached.timestamp) < 30000) {
+            console.log(`💾 Cache hit para: ${url}`);
+            return cached.response.clone();
+        }
+
+        try {
+            const response = await fetchWithTimeout(url, options);
+
+            // Solo cachear respuestas exitosas
+            if (response.ok) {
+                requestCache.set(cacheKey, {
+                    response: response.clone(),
+                    timestamp: Date.now()
+                });
+
+                // Limpiar cache viejo (mantener solo últimos 50 requests)
+                if (requestCache.size > 50) {
+                    const oldestKey = requestCache.keys().next().value;
+                    requestCache.delete(oldestKey);
+                }
+            }
+
+            return response;
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    // Para móviles o requests no GET, usar fetch normal
+    return browserInfo.browser === 'chrome' && browserInfo.isMobile ?
+        await fetchWithRetry(url, options, 3) :
+        await fetchWithTimeout(url, options);
 };
