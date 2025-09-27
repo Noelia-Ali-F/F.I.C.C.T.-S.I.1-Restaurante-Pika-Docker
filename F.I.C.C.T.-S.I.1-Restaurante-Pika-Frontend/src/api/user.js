@@ -1,4 +1,4 @@
-import {BASE_API, fetchWithTimeout} from '../utils/constants';
+import {BASE_API, fetchWithTimeout, fetchWithRetry, isChromeMobile} from '../utils/constants';
 
 export async function registerApi(formValue) {
   try {
@@ -16,7 +16,10 @@ export async function registerApi(formValue) {
           is_staff: false
         }),
     };
-    const response = await fetchWithTimeout(url, params);
+    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
+    const response = isChromeMobile() ?
+        await fetchWithRetry(url, params, 5) :
+        await fetchWithTimeout(url, params);
 
     if (response.status !== 201) {
         const error = await response.json();
@@ -40,7 +43,10 @@ export async function loginApi(formValue) {
         },
         body: JSON.stringify(formValue),
     };
-    const response = await fetchWithTimeout(url, params);
+    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
+    const response = isChromeMobile() ?
+        await fetchWithRetry(url, params, 5) :
+        await fetchWithTimeout(url, params);
 
     if (response.status !== 200) {
         throw new Error('Usuario o contraseña incorrectos');
@@ -63,7 +69,10 @@ export async function getMeApi(token) {
             Authorization: `Bearer ${token}`,
         },
     };
-    const response = await fetchWithTimeout(url, params);
+    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
+    const response = isChromeMobile() ?
+        await fetchWithRetry(url, params, 5) :
+        await fetchWithTimeout(url, params);
 
     
     const result = await response.json();
@@ -82,7 +91,10 @@ export async function getUsersApi(token) {
             Authorization: `Bearer ${token}`,
         },
     };
-    const response = await fetchWithTimeout(url, params);
+    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
+    const response = isChromeMobile() ?
+        await fetchWithRetry(url, params, 5) :
+        await fetchWithTimeout(url, params);
 
     console.log('getUsersApi response status:', response.status);
 
@@ -111,7 +123,10 @@ export async function addUserApi(data, token){
       },
       body: JSON.stringify(data),
     };
-    const response = await fetchWithTimeout(url, params);
+    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
+    const response = isChromeMobile() ?
+        await fetchWithRetry(url, params, 5) :
+        await fetchWithTimeout(url, params);
     const result = await response.json();
     return result;
   } catch (error) {
@@ -130,7 +145,10 @@ export async function updateUserApi(id, data, token){
       },
       body: JSON.stringify(data),
     };
-    const response = await fetchWithTimeout(url, params);
+    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
+    const response = isChromeMobile() ?
+        await fetchWithRetry(url, params, 5) :
+        await fetchWithTimeout(url, params);
     const result = await response.json();
     return result;
   } catch (error) {
@@ -153,7 +171,10 @@ export async function deleteUserApi(id, token){
     console.log('DELETE request URL:', url);
     console.log('DELETE request params:', params);
 
-    const response = await fetchWithTimeout(url, params);
+    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
+    const response = isChromeMobile() ?
+        await fetchWithRetry(url, params, 5) :
+        await fetchWithTimeout(url, params);
 
     console.log('DELETE response status:', response.status);
     console.log('DELETE response ok:', response.ok);
@@ -196,7 +217,10 @@ export async function googleAuthApi(accessToken) {
       }),
     };
 
-    const response = await fetchWithTimeout(url, params);
+    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
+    const response = isChromeMobile() ?
+        await fetchWithRetry(url, params, 5) :
+        await fetchWithTimeout(url, params);
     const result = await response.json();
 
     if (!response.ok) {
@@ -222,7 +246,10 @@ export async function facebookAuthApi(accessToken) {
       }),
     };
 
-    const response = await fetchWithTimeout(url, params);
+    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
+    const response = isChromeMobile() ?
+        await fetchWithRetry(url, params, 5) :
+        await fetchWithTimeout(url, params);
     const result = await response.json();
 
     if (!response.ok) {
@@ -247,7 +274,10 @@ export async function subscribeNewsletterApi(formValue) {
       body: JSON.stringify(formValue),
     };
 
-    const response = await fetchWithTimeout(url, params);
+    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
+    const response = isChromeMobile() ?
+        await fetchWithRetry(url, params, 5) :
+        await fetchWithTimeout(url, params);
     const result = await response.json();
 
     if (!response.ok) {
@@ -270,7 +300,10 @@ export async function confirmNewsletterApi(token) {
       },
     };
 
-    const response = await fetchWithTimeout(url, params);
+    // Usar fetchWithRetry para Chrome móvil, fetchWithTimeout para otros
+    const response = isChromeMobile() ?
+        await fetchWithRetry(url, params, 5) :
+        await fetchWithTimeout(url, params);
     const result = await response.json();
 
     if (!response.ok) {
