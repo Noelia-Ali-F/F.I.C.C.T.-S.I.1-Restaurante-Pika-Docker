@@ -3,7 +3,7 @@ import { Button, Divider } from 'semantic-ui-react';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../hooks';
-import { googleAuthApi, facebookAuthApi } from '../../../api/user';
+import { googleAuthApi, facebookAuthApi, subscribeNewsletterApi } from '../../../api/user';
 import './SocialAuth.scss';
 
 export function SocialAuth({ isNewsletterMode = false }) {
@@ -49,9 +49,17 @@ export function SocialAuth({ isNewsletterMode = false }) {
   const handleGoogleLogin = async (credentialResponse) => {
     try {
       if (isNewsletterMode) {
-        // En modo newsletter, crear suscripción directamente
-        // TODO: Implementar API específica para newsletter con Google
-        toast.info('Función de newsletter con Google próximamente disponible');
+        // Decodificar el JWT de Google para obtener email y nombre
+        const payload = JSON.parse(atob(credentialResponse.credential.split('.')[1]));
+
+        // Suscribir al newsletter con datos de Google
+        const newsletterData = {
+          email: payload.email,
+          name: payload.name || payload.given_name || ''
+        };
+
+        const result = await subscribeNewsletterApi(newsletterData);
+        toast.success('¡Te has suscrito al newsletter con Google exitosamente! 📧');
         return;
       }
 
@@ -74,9 +82,24 @@ export function SocialAuth({ isNewsletterMode = false }) {
   const handleFacebookLogin = async (authResponse) => {
     try {
       if (isNewsletterMode) {
-        // En modo newsletter, crear suscripción directamente
-        // TODO: Implementar API específica para newsletter con Facebook
-        toast.info('Función de newsletter con Facebook próximamente disponible');
+        // Obtener datos del usuario de Facebook
+        window.FB.api('/me', { fields: 'name,email' }, async (userData) => {
+          if (userData.email) {
+            const newsletterData = {
+              email: userData.email,
+              name: userData.name || ''
+            };
+
+            try {
+              const result = await subscribeNewsletterApi(newsletterData);
+              toast.success('¡Te has suscrito al newsletter con Facebook exitosamente! 📧');
+            } catch (error) {
+              toast.error(error.message || 'Error en la suscripción con Facebook');
+            }
+          } else {
+            toast.error('No se pudo obtener el email de Facebook');
+          }
+        });
         return;
       }
 
@@ -97,9 +120,17 @@ export function SocialAuth({ isNewsletterMode = false }) {
   };
 
   const handleGoogleClick = () => {
+    const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID;
+
+    if (!googleClientId || googleClientId === '') {
+      toast.error('Google Client ID no configurado. Contacta al administrador.');
+      console.error('REACT_APP_GOOGLE_CLIENT_ID no está configurado en las variables de entorno');
+      return;
+    }
+
     if (window.google) {
       window.google.accounts.id.initialize({
-        client_id: process.env.REACT_APP_GOOGLE_CLIENT_ID,
+        client_id: googleClientId,
         callback: handleGoogleLogin,
       });
 
@@ -110,6 +141,20 @@ export function SocialAuth({ isNewsletterMode = false }) {
   };
 
   const handleFacebookClick = () => {
+    // Facebook requiere HTTPS
+    if (window.location.protocol !== 'https:') {
+      toast.error('Facebook requiere HTTPS. Usa https:// en lugar de http://');
+      return;
+    }
+
+    const facebookAppId = process.env.REACT_APP_FACEBOOK_APP_ID;
+
+    if (!facebookAppId || facebookAppId === '') {
+      toast.error('Facebook App ID no configurado. Contacta al administrador.');
+      console.error('REACT_APP_FACEBOOK_APP_ID no está configurado en las variables de entorno');
+      return;
+    }
+
     if (window.FB) {
       window.FB.login((response) => {
         if (response.authResponse) {
