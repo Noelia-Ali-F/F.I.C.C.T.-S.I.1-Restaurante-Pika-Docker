@@ -1,11 +1,28 @@
 // Detectar protocolo automáticamente para compatibilidad móvil
 const getBaseAPI = () => {
-  // Si estamos en producción o HTTPS, usar HTTPS con IP de producción
-  if (window.location.protocol === 'https:' || process.env.NODE_ENV === 'production') {
-    return process.env.REACT_APP_API_URL_HTTPS || 'https://35.225.250.79:8000';
+  const protocol = window.location.protocol;
+  const hostname = window.location.hostname;
+
+  console.log(`🔍 Frontend URL: ${protocol}//${hostname}`);
+
+  // Si el frontend está en HTTPS, usar HTTPS para el backend
+  if (protocol === 'https:') {
+    const apiUrl = process.env.REACT_APP_API_URL_HTTPS || 'https://35.225.250.79:8000';
+    console.log(`🔒 Usando HTTPS Backend: ${apiUrl}`);
+    return apiUrl;
   }
+
+  // Si estamos en la IP de producción pero con HTTP, usar HTTP
+  if (hostname === '35.225.250.79') {
+    const apiUrl = process.env.REACT_APP_API_URL_HTTP || 'http://35.225.250.79:8000';
+    console.log(`🌐 Usando HTTP Backend (producción): ${apiUrl}`);
+    return apiUrl;
+  }
+
   // En desarrollo local, usar HTTP
-  return process.env.REACT_APP_API_URL_HTTP || 'http://127.0.0.1:8000';
+  const apiUrl = process.env.REACT_APP_API_URL_HTTP || 'http://127.0.0.1:8000';
+  console.log(`💻 Usando HTTP Backend (local): ${apiUrl}`);
+  return apiUrl;
 };
 
 export const BASE_API = getBaseAPI();
