@@ -26,7 +26,7 @@ services:
     environment:
       - DEBUG=True
       - SECRET_KEY=django-insecure-s&zv4e&)ssi#evqoc%67d1tw5z+7v6*c*@w&(e6)09q7ot+*ej
-      - ALLOWED_HOSTS=127.0.0.1,localhost,backend
+      - ALLOWED_HOSTS=*
       - DB_ENGINE=django.db.backends.mysql
       - DB_NAME=restaurante_pika
       - DB_USER=root
