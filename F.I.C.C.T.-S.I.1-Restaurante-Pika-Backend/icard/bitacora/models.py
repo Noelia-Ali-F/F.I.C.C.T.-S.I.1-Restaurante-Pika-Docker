@@ -6,6 +6,10 @@ class AuditLog(models.Model):
     ACTION_CHOICES = [
         ('LOGIN', 'Login'),
         ('LOGOUT', 'Logout'),
+        ('LOGIN_FAILED', 'Intento de Login Fallido'),
+        ('ACCOUNT_LOCKED', 'Cuenta Bloqueada'),
+        ('ACCOUNT_UNLOCKED', 'Cuenta Desbloqueada'),
+        ('PASSWORD_CHANGED', 'Contraseña Cambiada'),
         ('CREATE_USER', 'Crear Usuario'),
         ('UPDATE_USER', 'Actualizar Usuario'),
         ('DELETE_USER', 'Eliminar Usuario'),

@@ -44,9 +44,29 @@ export async function loginApi(formValue) {
     // Usar cache inteligente para optimizar rendimiento por plataforma
     const response = await fetchWithCache(url, params);
 
-    if (response.status !== 200) {
-        throw new Error('Usuario o contraseña incorrectos');
+    if (response.status === 423) {
+        // Cuenta bloqueada
+        const errorData = await response.json();
+        const error = new Error(errorData.error);
+        error.isLocked = true;
+        error.attemptsRemaining = errorData.attempts_remaining || 0;
+        error.lockedUntil = errorData.locked_until;
+        throw error;
     }
+
+    if (response.status === 401) {
+        // Credenciales incorrectas con contador de intentos
+        const errorData = await response.json();
+        const error = new Error(errorData.error);
+        error.attemptsRemaining = errorData.attempts_remaining;
+        throw error;
+    }
+
+    if (response.status !== 200) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Usuario o contraseña incorrectos');
+    }
+
     const result = await response.json();
     return result;
 
