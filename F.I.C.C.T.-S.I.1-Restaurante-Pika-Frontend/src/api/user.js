@@ -313,3 +313,80 @@ export async function confirmNewsletterApi(token) {
     throw error;
   }
 }
+
+// Password Reset APIs
+export async function forgotPasswordApi(email) {
+  try {
+    const url = `${BASE_API}/api/auth/forgot-password/`;
+    const params = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email }),
+    };
+
+    const response = await fetchWithCache(url, params);
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Error al solicitar restablecimiento');
+    }
+
+    return result;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function validateResetTokenApi(token) {
+  try {
+    const url = `${BASE_API}/api/auth/validate-reset-token/?token=${token}`;
+    const params = {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    };
+
+    const response = await fetchWithCache(url, params);
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Token inválido');
+    }
+
+    return result;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function resetPasswordApi(token, temporaryPassword, newPassword, confirmPassword) {
+  try {
+    const url = `${BASE_API}/api/auth/reset-password/`;
+    const params = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        token,
+        temporary_password: temporaryPassword,
+        new_password: newPassword,
+        confirm_password: confirmPassword,
+      }),
+    };
+
+    const response = await fetchWithCache(url, params);
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Error al restablecer contraseña');
+    }
+
+    return result;
+  } catch (error) {
+    throw error;
+  }
+}

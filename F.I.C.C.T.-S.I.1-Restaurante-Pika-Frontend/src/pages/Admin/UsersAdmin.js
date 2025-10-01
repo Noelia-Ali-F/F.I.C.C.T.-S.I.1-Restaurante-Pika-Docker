@@ -1,8 +1,10 @@
 import React, {useState, useEffect} from 'react';
-import {Loader} from 'semantic-ui-react';
+import {Loader, Button, Icon, Message} from 'semantic-ui-react';
 import {HeaderPage, TableUsers, AddEditUserForm} from '../../components/Admin';
 import {ModalBasic} from '../../components/Common';
 import {useUser} from '../../hooks';
+import {forgotPasswordApi} from '../../api/user';
+import {toast} from 'react-toastify';
 
 export function UsersAdmin() {
   const [showModal, setShowModal] = useState(false);
@@ -11,6 +13,9 @@ export function UsersAdmin() {
   const [refetch, setRefetch] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
+  const [showResetModal, setShowResetModal] = useState(false);
+  const [userToReset, setUserToReset] = useState(null);
+  const [isResetting, setIsResetting] = useState(false);
   const {loading, users, getUsers, deleteUser} = useUser();
 
   useEffect(() => {
@@ -64,6 +69,35 @@ export function UsersAdmin() {
     setUserToDelete(null);
   };
 
+  const onResetPassword = (user) => {
+    console.log('onResetPassword called with user:', user);
+    setUserToReset(user);
+    setShowResetModal(true);
+  };
+
+  const confirmResetPassword = async () => {
+    if (!userToReset) return;
+
+    setIsResetting(true);
+    try {
+      console.log('Attempting to reset password for user:', userToReset.email);
+      await forgotPasswordApi(userToReset.email);
+      toast.success(`Se ha enviado un email de restablecimiento a ${userToReset.email}`);
+      setShowResetModal(false);
+      setUserToReset(null);
+    } catch (error) {
+      console.error('Error resetting password:', error);
+      toast.error('Error al enviar email de restablecimiento: ' + error.message);
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
+  const cancelResetPassword = () => {
+    setShowResetModal(false);
+    setUserToReset(null);
+  };
+
   return (
     <>
       <HeaderPage 
@@ -77,7 +111,7 @@ export function UsersAdmin() {
           Cargando...
         </Loader>
       ) : (
-        <TableUsers users={users} updateUser={updateUser} onDeleteUser={onDeleteUser}/>
+        <TableUsers users={users} updateUser={updateUser} onDeleteUser={onDeleteUser} onResetPassword={onResetPassword}/>
       )}
       <ModalBasic
         show={showModal}
@@ -127,6 +161,53 @@ export function UsersAdmin() {
               >
                 Eliminar
               </button>
+            </div>
+          </div>
+        }
+      />
+
+      {/* Modal de confirmación para restablecer contraseña */}
+      <ModalBasic
+        show={showResetModal}
+        onClose={cancelResetPassword}
+        title="🔑 Restablecer Contraseña"
+        children={
+          <div style={{ textAlign: 'center', padding: '20px' }}>
+            <Message info>
+              <Message.Header>¿Enviar email de restablecimiento?</Message.Header>
+              <p>Se enviará un email con una contraseña temporal a:</p>
+              <p style={{ fontSize: '16px', fontWeight: 'bold', color: '#2185d0' }}>
+                {userToReset?.email}
+              </p>
+            </Message>
+
+            <Message warning>
+              <Message.Header>⚠️ Información importante:</Message.Header>
+              <Message.List>
+                <Message.Item>La contraseña temporal expira en 30 minutos</Message.Item>
+                <Message.Item>Solo puede usarse una vez</Message.Item>
+                <Message.Item>Se eliminarán los bloqueos de login existentes</Message.Item>
+              </Message.List>
+            </Message>
+
+            <div style={{ display: 'flex', gap: '15px', justifyContent: 'center', marginTop: '25px' }}>
+              <Button
+                onClick={cancelResetPassword}
+                disabled={isResetting}
+                basic
+              >
+                <Icon name='cancel' />
+                Cancelar
+              </Button>
+              <Button
+                primary
+                onClick={confirmResetPassword}
+                loading={isResetting}
+                disabled={isResetting}
+              >
+                <Icon name='mail' />
+                Enviar Email
+              </Button>
             </div>
           </div>
         }

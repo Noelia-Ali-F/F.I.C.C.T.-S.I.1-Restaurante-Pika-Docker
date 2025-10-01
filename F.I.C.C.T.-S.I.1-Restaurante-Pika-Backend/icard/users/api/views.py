@@ -9,9 +9,10 @@ from django.contrib.auth import authenticate
 from django.utils import timezone
 from datetime import timedelta
 
-from users.models import User, LoginAttempt
+from users.models import User, LoginAttempt, PasswordReset
 from users.api.serializers import UserSerializer
-from bitacora.utils import log_login_failed, log_account_locked, log_account_unlocked, log_password_changed, get_client_ip
+from users.email_service import send_password_reset_email, send_password_changed_notification
+from bitacora.utils import log_login_failed, log_account_locked, log_account_unlocked, log_password_changed, get_client_ip, log_security_event
 
 class UserApiViewSet(ModelViewSet):
     permissions_classes = [IsAdminUser]
@@ -151,3 +152,159 @@ class SecureTokenObtainPairView(TokenObtainPairView):
                     'error': f'Credenciales incorrectas. Te quedan {attempts_remaining} intentos.',
                     'attempts_remaining': attempts_remaining
                 }, status=status.HTTP_401_UNAUTHORIZED)
+
+
+class ForgotPasswordView(APIView):
+    """Vista para solicitar restablecimiento de contraseña"""
+
+    def post(self, request):
+        email = request.data.get('email')
+        ip_address = get_client_ip(request)
+
+        if not email:
+            return Response({
+                'error': 'El email es requerido'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            user = User.objects.get(email=email)
+
+            # Crear solicitud de restablecimiento
+            password_reset = PasswordReset.create_reset_request(user, ip_address)
+
+            # Enviar email
+            email_sent = send_password_reset_email(user, password_reset, request)
+
+            if email_sent:
+                # Registrar evento en auditoría
+                log_security_event(
+                    action='PASSWORD_RESET_REQUESTED',
+                    email=email,
+                    ip_address=ip_address,
+                    request=request,
+                    details={'method': 'forgot_password'}
+                )
+
+                return Response({
+                    'message': 'Se ha enviado un email con las instrucciones para restablecer tu contraseña.',
+                    'success': True
+                }, status=status.HTTP_200_OK)
+            else:
+                return Response({
+                    'error': 'Error al enviar el email. Inténtalo más tarde.'
+                }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        except User.DoesNotExist:
+            # Por seguridad, no revelar si el email existe o no
+            return Response({
+                'message': 'Si el email existe en nuestro sistema, recibirás las instrucciones para restablecer tu contraseña.',
+                'success': True
+            }, status=status.HTTP_200_OK)
+
+
+class ResetPasswordView(APIView):
+    """Vista para restablecer contraseña con token temporal"""
+
+    def post(self, request):
+        token = request.data.get('token')
+        temporary_password = request.data.get('temporary_password')
+        new_password = request.data.get('new_password')
+        confirm_password = request.data.get('confirm_password')
+        ip_address = get_client_ip(request)
+
+        # Validaciones
+        if not all([token, temporary_password, new_password, confirm_password]):
+            return Response({
+                'error': 'Todos los campos son requeridos'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        if new_password != confirm_password:
+            return Response({
+                'error': 'Las contraseñas no coinciden'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        if len(new_password) < 8:
+            return Response({
+                'error': 'La contraseña debe tener al menos 8 caracteres'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            # Buscar solicitud de restablecimiento
+            password_reset = PasswordReset.objects.get(token=token)
+
+            # Verificar validez
+            if not password_reset.is_valid():
+                return Response({
+                    'error': 'El token ha expirado o ya fue usado'
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            # Verificar contraseña temporal
+            if password_reset.temporary_password != temporary_password:
+                return Response({
+                    'error': 'La contraseña temporal es incorrecta'
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            # Cambiar contraseña
+            user = password_reset.user
+            user.set_password(new_password)
+            user.save()
+
+            # Marcar token como usado
+            password_reset.mark_as_used()
+
+            # Limpiar intentos de login fallidos para este usuario
+            LoginAttempt.clear_attempts(user.email, ip_address)
+
+            # Registrar en auditoría
+            log_password_changed(
+                user=user,
+                ip_address=ip_address,
+                request=request,
+                changed_by_admin=False
+            )
+
+            # Enviar notificación de cambio exitoso
+            send_password_changed_notification(user, request, changed_by_admin=False)
+
+            return Response({
+                'message': 'Contraseña restablecida exitosamente. Ya puedes iniciar sesión.',
+                'success': True
+            }, status=status.HTTP_200_OK)
+
+        except PasswordReset.DoesNotExist:
+            return Response({
+                'error': 'Token inválido'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+
+class ValidateResetTokenView(APIView):
+    """Vista para validar si un token de restablecimiento es válido"""
+
+    def get(self, request):
+        token = request.query_params.get('token')
+
+        if not token:
+            return Response({
+                'error': 'Token requerido'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            password_reset = PasswordReset.objects.get(token=token)
+
+            if password_reset.is_valid():
+                return Response({
+                    'valid': True,
+                    'email': password_reset.user.email,
+                    'expires_at': password_reset.expires_at.isoformat()
+                }, status=status.HTTP_200_OK)
+            else:
+                return Response({
+                    'valid': False,
+                    'error': 'Token expirado o ya usado'
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+        except PasswordReset.DoesNotExist:
+            return Response({
+                'valid': False,
+                'error': 'Token inválido'
+            }, status=status.HTTP_400_BAD_REQUEST)

@@ -10,12 +10,16 @@ class AuditLog(models.Model):
         ('ACCOUNT_LOCKED', 'Cuenta Bloqueada'),
         ('ACCOUNT_UNLOCKED', 'Cuenta Desbloqueada'),
         ('PASSWORD_CHANGED', 'Contraseña Cambiada'),
+        ('PASSWORD_RESET_REQUESTED', 'Solicitud de Restablecimiento'),
         ('CREATE_USER', 'Crear Usuario'),
         ('UPDATE_USER', 'Actualizar Usuario'),
         ('DELETE_USER', 'Eliminar Usuario'),
+        ('VIEW_USERS', 'Ver Usuarios'),
+        ('VIEW_USER', 'Ver Usuario'),
         ('CREATE_PRODUCT', 'Crear Producto'),
         ('UPDATE_PRODUCT', 'Actualizar Producto'),
         ('DELETE_PRODUCT', 'Eliminar Producto'),
+        ('VIEW_PRODUCTS', 'Ver Productos'),
         ('CREATE_ORDER', 'Crear Pedido'),
         ('UPDATE_ORDER', 'Actualizar Pedido'),
         ('DELETE_ORDER', 'Eliminar Pedido'),
@@ -24,6 +28,7 @@ class AuditLog(models.Model):
         ('CREATE_CATEGORY', 'Crear Categoría'),
         ('UPDATE_CATEGORY', 'Actualizar Categoría'),
         ('DELETE_CATEGORY', 'Eliminar Categoría'),
+        ('VIEW_CATEGORIES', 'Ver Categorías'),
     ]
 
     user = models.ForeignKey(

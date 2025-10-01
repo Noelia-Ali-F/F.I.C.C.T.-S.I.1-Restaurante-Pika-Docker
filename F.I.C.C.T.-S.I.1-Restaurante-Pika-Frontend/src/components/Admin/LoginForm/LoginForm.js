@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Button, Form, Message } from "semantic-ui-react";
+import { Button, Form, Message, Modal, Input } from "semantic-ui-react";
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import {toast} from 'react-toastify';
-import {loginApi} from '../../../api/user';
+import {loginApi, forgotPasswordApi} from '../../../api/user';
 import {useAuth} from '../../../hooks';
 import { useNavigate } from 'react-router-dom';
 
@@ -14,6 +14,9 @@ export function LoginForm() {
   const navigate = useNavigate();
   const [lockoutInfo, setLockoutInfo] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [showForgotModal, setShowForgotModal] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [isResetting, setIsResetting] = useState(false);
 
   const formik = useFormik({
     initialValues: initialValues(),
@@ -62,6 +65,25 @@ export function LoginForm() {
 
     },
   });
+
+  const handleForgotPassword = async () => {
+    if (!forgotEmail) {
+      toast.error('Por favor ingresa tu email');
+      return;
+    }
+
+    setIsResetting(true);
+    try {
+      await forgotPasswordApi(forgotEmail);
+      toast.success('Se ha enviado un email con las instrucciones para restablecer tu contraseña');
+      setShowForgotModal(false);
+      setForgotEmail('');
+    } catch (error) {
+      toast.error(error.message || 'Error al enviar el email');
+    } finally {
+      setIsResetting(false);
+    }
+  };
 
 
   return (
@@ -114,6 +136,56 @@ export function LoginForm() {
         loading={isLoading}
         disabled={lockoutInfo?.isLocked || isLoading}
       />
+
+      <div style={{ textAlign: 'center', marginTop: '15px' }}>
+        <Button
+          type="button"
+          content="¿Olvidaste tu contraseña?"
+          basic
+          size="small"
+          onClick={() => {
+            setShowForgotModal(true);
+            setForgotEmail(formik.values.email);
+          }}
+          disabled={isLoading}
+        />
+      </div>
+
+      {/* Modal para recuperar contraseña */}
+      <Modal
+        open={showForgotModal}
+        onClose={() => setShowForgotModal(false)}
+        size="tiny"
+      >
+        <Modal.Header>🔑 Recuperar Contraseña</Modal.Header>
+        <Modal.Content>
+          <p>Ingresa tu email para recibir las instrucciones de restablecimiento:</p>
+          <Input
+            fluid
+            placeholder="tu-email@ejemplo.com"
+            value={forgotEmail}
+            onChange={(e) => setForgotEmail(e.target.value)}
+            disabled={isResetting}
+            type="email"
+          />
+        </Modal.Content>
+        <Modal.Actions>
+          <Button
+            onClick={() => setShowForgotModal(false)}
+            disabled={isResetting}
+          >
+            Cancelar
+          </Button>
+          <Button
+            primary
+            onClick={handleForgotPassword}
+            loading={isResetting}
+            disabled={isResetting || !forgotEmail}
+          >
+            Enviar Email
+          </Button>
+        </Modal.Actions>
+      </Modal>
     </Form>
   );
 }

@@ -4,7 +4,7 @@ import {map} from 'lodash';
 import './TableUsers.scss';
 
 export function TableUsers(props) {
-    const {users, updateUser, onDeleteUser} = props;
+    const {users, updateUser, onDeleteUser, onResetPassword} = props;
 
     console.log('TableUsers props:', { users, updateUser, onDeleteUser });
     console.log('users array details:', users?.map(u => ({ id: u.id, username: u.username, email: u.email })));
@@ -84,7 +84,7 @@ export function TableUsers(props) {
                         <th style={{ display: 'table-cell', padding: '12px', background: '#f8f9fa', color: '#333', width: '15%', minWidth: '100px' }}>Apellido</th>
                         <th style={{ display: 'table-cell', padding: '12px', background: '#f8f9fa', color: '#333', width: '10%', minWidth: '80px', textAlign: 'center' }}>Activo</th>
                         <th style={{ display: 'table-cell', padding: '12px', background: '#f8f9fa', color: '#333', width: '10%', minWidth: '80px', textAlign: 'center' }}>Staff</th>
-                        <th style={{ display: 'table-cell', padding: '12px', background: '#f8f9fa', color: '#333', width: '18%', minWidth: '120px', textAlign: 'center' }}>Acciones</th>
+                        <th style={{ display: 'table-cell', padding: '12px', background: '#f8f9fa', color: '#333', width: '25%', minWidth: '180px', textAlign: 'center' }}>Acciones</th>
                     </tr>
                 </thead>
 
@@ -184,18 +184,19 @@ export function TableUsers(props) {
                                     padding: '12px',
                                     backgroundColor: '#fff',
                                     border: '1px solid #e9ecef',
-                                    width: '18%',
-                                    minWidth: '120px',
+                                    width: '25%',
+                                    minWidth: '180px',
                                     position: 'relative',
                                     zIndex: 103
                                 }}>
                                     <div style={{
                                         display: 'flex',
-                                        gap: '8px',
+                                        gap: '6px',
                                         justifyContent: 'center',
                                         position: 'relative',
                                         zIndex: 103,
-                                        padding: '4px' // Extra clickable area
+                                        padding: '4px',
+                                        flexWrap: 'wrap' // Allow wrapping on smaller screens
                                     }}>
                                         <button
                                             onClick={(e) => {
@@ -204,20 +205,20 @@ export function TableUsers(props) {
                                                 updateUser(user);
                                             }}
                                             style={{
-                                                padding: '8px 12px',
+                                                padding: '6px 10px',
                                                 border: 'none',
                                                 background: '#007bff',
                                                 color: '#fff',
                                                 borderRadius: '4px',
                                                 cursor: 'pointer',
-                                                fontSize: '12px',
+                                                fontSize: '11px',
                                                 display: 'flex',
                                                 alignItems: 'center',
-                                                gap: '4px',
+                                                gap: '3px',
                                                 position: 'relative',
                                                 zIndex: 104,
                                                 pointerEvents: 'auto',
-                                                minWidth: '70px',
+                                                minWidth: '60px',
                                                 justifyContent: 'center'
                                             }}
                                         >
@@ -226,24 +227,50 @@ export function TableUsers(props) {
                                         <button
                                             onClick={(e) => {
                                                 e.stopPropagation();
+                                                console.log('Reset password button clicked for user:', user);
+                                                onResetPassword && onResetPassword(user);
+                                            }}
+                                            style={{
+                                                padding: '6px 10px',
+                                                border: 'none',
+                                                background: '#ffc107',
+                                                color: '#000',
+                                                borderRadius: '4px',
+                                                cursor: 'pointer',
+                                                fontSize: '11px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '3px',
+                                                position: 'relative',
+                                                zIndex: 104,
+                                                pointerEvents: 'auto',
+                                                minWidth: '65px',
+                                                justifyContent: 'center'
+                                            }}
+                                        >
+                                            <Icon name='key' /> Reset
+                                        </button>
+                                        <button
+                                            onClick={(e) => {
+                                                e.stopPropagation();
                                                 console.log('Delete button clicked for user:', user);
                                                 onDeleteUser(user);
                                             }}
                                             style={{
-                                                padding: '10px 14px',
+                                                padding: '6px 10px',
                                                 border: '2px solid transparent',
                                                 background: '#dc3545',
                                                 color: '#fff',
-                                                borderRadius: '6px',
+                                                borderRadius: '4px',
                                                 cursor: 'pointer',
-                                                fontSize: '12px',
+                                                fontSize: '11px',
                                                 display: 'flex',
                                                 alignItems: 'center',
-                                                gap: '4px',
+                                                gap: '3px',
                                                 position: 'relative',
                                                 zIndex: 9999,
                                                 pointerEvents: 'auto',
-                                                minWidth: '80px',
+                                                minWidth: '60px',
                                                 justifyContent: 'center',
                                                 outline: 'none',
                                                 userSelect: 'none'

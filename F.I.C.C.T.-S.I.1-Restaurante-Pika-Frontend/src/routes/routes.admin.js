@@ -1,11 +1,17 @@
 import {AdminLayout, BasicLayout} from "../layouts";
 import {HomeAdmin, UsersAdmin, LoginAdmin, BitacoraAdmin} from "../pages/Admin";
+import {ResetPassword} from "../pages/Admin/ResetPassword";
 
 const routesAdmin = [
     {
         path: "/admin/login",
         layout: BasicLayout,
         component: LoginAdmin,
+    },
+    {
+        path: "/reset-password",
+        layout: BasicLayout,
+        component: ResetPassword,
     },
     {
         path: "/admin",
