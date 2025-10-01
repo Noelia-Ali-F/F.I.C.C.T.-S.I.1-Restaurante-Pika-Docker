@@ -10,8 +10,12 @@ def send_password_reset_email(user, password_reset, request):
     """
     try:
         # URL para el restablecimiento
-        frontend_url = request.build_absolute_uri('/').rstrip('/')
-        reset_url = f"{frontend_url.replace(':8000', ':3000')}/reset-password?token={password_reset.token}"
+        try:
+            frontend_url = request.build_absolute_uri('/').rstrip('/')
+            reset_url = f"{frontend_url.replace(':8000', ':3000')}/reset-password?token={password_reset.token}"
+        except Exception:
+            # Fallback si la request no tiene HOST válido
+            reset_url = f"http://35.225.250.79:3000/reset-password?token={password_reset.token}"
 
         # Contexto para el template
         context = {
