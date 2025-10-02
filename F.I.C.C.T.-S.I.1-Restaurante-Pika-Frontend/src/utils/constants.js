@@ -212,6 +212,23 @@ export const fetchWithRetry = async (url, options = {}, maxRetries = 3) => {
 // Cache simple para requests GET en desktop
 const requestCache = new Map();
 
+// Función para limpiar el cache (útil después de operaciones de modificación)
+export const clearCache = (urlPattern = null) => {
+    if (urlPattern) {
+        // Limpiar solo URLs que coincidan con el patrón
+        for (const [key] of requestCache) {
+            if (key.includes(urlPattern)) {
+                requestCache.delete(key);
+                console.log(`🗑️ Cache invalidado para: ${key}`);
+            }
+        }
+    } else {
+        // Limpiar todo el cache
+        requestCache.clear();
+        console.log('🗑️ Todo el cache ha sido limpiado');
+    }
+};
+
 // Función de fetch con cache inteligente
 export const fetchWithCache = async (url, options = {}) => {
     const browserInfo = getMobileBrowserInfo();

@@ -1,4 +1,4 @@
-import {BASE_API, fetchWithTimeout, fetchWithRetry, fetchWithCache, isChromeMobile, getMobileBrowserInfo} from '../utils/constants';
+import {BASE_API, fetchWithTimeout, fetchWithRetry, fetchWithCache, clearCache, isChromeMobile, getMobileBrowserInfo} from '../utils/constants';
 
 export async function registerApi(formValue) {
   try {
@@ -99,14 +99,18 @@ export async function getMeApi(token) {
 
 export async function getUsersApi(token) {
   try {
-    const url = `${BASE_API}/api/users/`;
+    // Agregar timestamp para evitar caché del navegador
+    const timestamp = new Date().getTime();
+    const url = `${BASE_API}/api/users/?_t=${timestamp}`;
     const params = {
         headers: {
             Authorization: `Bearer ${token}`,
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
         },
     };
-    // Usar cache inteligente para optimizar rendimiento por plataforma
-    const response = await fetchWithCache(url, params);
+    // NO usar cache para obtener usuarios (necesitamos datos frescos después de modificaciones)
+    const response = await fetchWithTimeout(url, params);
 
     console.log('getUsersApi response status:', response.status);
 
@@ -132,12 +136,19 @@ export async function addUserApi(data, token){
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
       },
       body: JSON.stringify(data),
     };
-    // Usar cache inteligente para optimizar rendimiento por plataforma
-    const response = await fetchWithCache(url, params);
+    // NO usar cache para operaciones POST
+    const response = await fetchWithTimeout(url, params);
     const result = await response.json();
+
+    // Invalidar el cache de usuarios después de agregar
+    clearCache('/api/users');
+    console.log('✅ Cache de usuarios invalidado después de agregar');
+
     return result;
   } catch (error) {
     throw error;
@@ -152,12 +163,19 @@ export async function updateUserApi(id, data, token){
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
       },
       body: JSON.stringify(data),
     };
-    // Usar cache inteligente para optimizar rendimiento por plataforma
-    const response = await fetchWithCache(url, params);
+    // NO usar cache para operaciones PATCH
+    const response = await fetchWithTimeout(url, params);
     const result = await response.json();
+
+    // Invalidar el cache de usuarios después de actualizar
+    clearCache('/api/users');
+    console.log('✅ Cache de usuarios invalidado después de actualizar');
+
     return result;
   } catch (error) {
     throw error;
@@ -173,14 +191,16 @@ export async function deleteUserApi(id, token){
       method: 'DELETE',
       headers: {
         Authorization: `Bearer ${token}`,
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
       },
     };
 
     console.log('DELETE request URL:', url);
     console.log('DELETE request params:', params);
 
-    // Usar cache inteligente para optimizar rendimiento por plataforma
-    const response = await fetchWithCache(url, params);
+    // NO usar cache para operaciones DELETE
+    const response = await fetchWithTimeout(url, params);
 
     console.log('DELETE response status:', response.status);
     console.log('DELETE response ok:', response.ok);
@@ -200,6 +220,10 @@ export async function deleteUserApi(id, token){
     } else {
       result = { success: true, message: 'User deleted successfully' };
     }
+
+    // Invalidar el cache de usuarios después de eliminar
+    clearCache('/api/users');
+    console.log('✅ Cache de usuarios invalidado después de eliminar');
 
     console.log('DELETE result:', result);
     return result;
@@ -322,11 +346,14 @@ export async function forgotPasswordApi(email) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
       },
       body: JSON.stringify({ email }),
     };
 
-    const response = await fetchWithCache(url, params);
+    // NO usar cache para solicitudes de password reset
+    const response = await fetchWithTimeout(url, params);
     const result = await response.json();
 
     if (!response.ok) {
@@ -346,10 +373,13 @@ export async function validateResetTokenApi(token) {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
       },
     };
 
-    const response = await fetchWithCache(url, params);
+    // NO usar cache para validación de tokens
+    const response = await fetchWithTimeout(url, params);
     const result = await response.json();
 
     if (!response.ok) {
@@ -369,6 +399,8 @@ export async function resetPasswordApi(token, temporaryPassword, newPassword, co
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
       },
       body: JSON.stringify({
         token,
@@ -378,7 +410,8 @@ export async function resetPasswordApi(token, temporaryPassword, newPassword, co
       }),
     };
 
-    const response = await fetchWithCache(url, params);
+    // NO usar cache para reset de passwords
+    const response = await fetchWithTimeout(url, params);
     const result = await response.json();
 
     if (!response.ok) {

@@ -189,98 +189,113 @@ export function TableUsers(props) {
                                     position: 'relative',
                                     zIndex: 103
                                 }}>
-                                    <div style={{
-                                        display: 'flex',
-                                        gap: '6px',
-                                        justifyContent: 'center',
-                                        position: 'relative',
-                                        zIndex: 103,
-                                        padding: '4px',
-                                        flexWrap: 'wrap' // Allow wrapping on smaller screens
-                                    }}>
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                console.log('Edit button clicked for user:', user);
-                                                updateUser(user);
-                                            }}
-                                            style={{
-                                                padding: '6px 10px',
-                                                border: 'none',
-                                                background: '#007bff',
-                                                color: '#fff',
-                                                borderRadius: '4px',
-                                                cursor: 'pointer',
-                                                fontSize: '11px',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: '3px',
-                                                position: 'relative',
-                                                zIndex: 104,
-                                                pointerEvents: 'auto',
-                                                minWidth: '60px',
-                                                justifyContent: 'center'
-                                            }}
-                                        >
-                                            <Icon name='pencil' /> Editar
-                                        </button>
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                console.log('Reset password button clicked for user:', user);
-                                                onResetPassword && onResetPassword(user);
-                                            }}
-                                            style={{
-                                                padding: '6px 10px',
-                                                border: 'none',
-                                                background: '#ffc107',
-                                                color: '#000',
-                                                borderRadius: '4px',
-                                                cursor: 'pointer',
-                                                fontSize: '11px',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: '3px',
-                                                position: 'relative',
-                                                zIndex: 104,
-                                                pointerEvents: 'auto',
-                                                minWidth: '65px',
-                                                justifyContent: 'center'
-                                            }}
-                                        >
-                                            <Icon name='key' /> Reset
-                                        </button>
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                console.log('Delete button clicked for user:', user);
-                                                onDeleteUser(user);
-                                            }}
-                                            style={{
-                                                padding: '6px 10px',
-                                                border: '2px solid transparent',
-                                                background: '#dc3545',
-                                                color: '#fff',
-                                                borderRadius: '4px',
-                                                cursor: 'pointer',
-                                                fontSize: '11px',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: '3px',
-                                                position: 'relative',
-                                                zIndex: 9999,
-                                                pointerEvents: 'auto',
-                                                minWidth: '60px',
-                                                justifyContent: 'center',
-                                                outline: 'none',
-                                                userSelect: 'none'
-                                            }}
-                                            onFocus={(e) => e.target.style.border = '2px solid #fff'}
-                                            onBlur={(e) => e.target.style.border = '2px solid transparent'}
-                                        >
-                                            <Icon name='trash' /> Borrar
-                                        </button>
-                                    </div>
+                                    {/* Verificar si es el usuario administrador del sistema */}
+                                    {user.username === 'admin' && user.email === 'admin@restaurantepika.com' ? (
+                                        <div style={{
+                                            display: 'flex',
+                                            justifyContent: 'center',
+                                            alignItems: 'center',
+                                            padding: '8px',
+                                            color: '#666',
+                                            fontSize: '12px',
+                                            fontStyle: 'italic'
+                                        }}>
+                                            <Icon name='lock' /> Usuario protegido
+                                        </div>
+                                    ) : (
+                                        <div style={{
+                                            display: 'flex',
+                                            gap: '6px',
+                                            justifyContent: 'center',
+                                            position: 'relative',
+                                            zIndex: 103,
+                                            padding: '4px',
+                                            flexWrap: 'wrap' // Allow wrapping on smaller screens
+                                        }}>
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    console.log('Edit button clicked for user:', user);
+                                                    updateUser(user);
+                                                }}
+                                                style={{
+                                                    padding: '6px 10px',
+                                                    border: 'none',
+                                                    background: '#007bff',
+                                                    color: '#fff',
+                                                    borderRadius: '4px',
+                                                    cursor: 'pointer',
+                                                    fontSize: '11px',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '3px',
+                                                    position: 'relative',
+                                                    zIndex: 104,
+                                                    pointerEvents: 'auto',
+                                                    minWidth: '60px',
+                                                    justifyContent: 'center'
+                                                }}
+                                            >
+                                                <Icon name='pencil' /> Editar
+                                            </button>
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    console.log('Reset password button clicked for user:', user);
+                                                    onResetPassword && onResetPassword(user);
+                                                }}
+                                                style={{
+                                                    padding: '6px 10px',
+                                                    border: 'none',
+                                                    background: '#ffc107',
+                                                    color: '#000',
+                                                    borderRadius: '4px',
+                                                    cursor: 'pointer',
+                                                    fontSize: '11px',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '3px',
+                                                    position: 'relative',
+                                                    zIndex: 104,
+                                                    pointerEvents: 'auto',
+                                                    minWidth: '65px',
+                                                    justifyContent: 'center'
+                                                }}
+                                            >
+                                                <Icon name='key' /> Reset
+                                            </button>
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    console.log('Delete button clicked for user:', user);
+                                                    onDeleteUser(user);
+                                                }}
+                                                style={{
+                                                    padding: '6px 10px',
+                                                    border: '2px solid transparent',
+                                                    background: '#dc3545',
+                                                    color: '#fff',
+                                                    borderRadius: '4px',
+                                                    cursor: 'pointer',
+                                                    fontSize: '11px',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '3px',
+                                                    position: 'relative',
+                                                    zIndex: 9999,
+                                                    pointerEvents: 'auto',
+                                                    minWidth: '60px',
+                                                    justifyContent: 'center',
+                                                    outline: 'none',
+                                                    userSelect: 'none'
+                                                }}
+                                                onFocus={(e) => e.target.style.border = '2px solid #fff'}
+                                                onBlur={(e) => e.target.style.border = '2px solid transparent'}
+                                            >
+                                                <Icon name='trash' /> Borrar
+                                            </button>
+                                        </div>
+                                    )}
                                 </td>
                             </tr>
                         );

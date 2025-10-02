@@ -49,7 +49,7 @@ export function ResetPassword() {
 
         // Redirigir al login después de 3 segundos
         setTimeout(() => {
-          navigate('/admin/auth/login');
+          window.location.href = 'http://35.225.250.79:3000/admin/login';
         }, 3000);
 
       } catch (error) {
@@ -64,7 +64,7 @@ export function ResetPassword() {
     const validateToken = async () => {
       if (!token) {
         toast.error('Token de restablecimiento no válido');
-        navigate('/admin/auth/login');
+        navigate('/admin/login');
         return;
       }
 
@@ -74,7 +74,7 @@ export function ResetPassword() {
         setStep(2);
       } catch (error) {
         toast.error('Token expirado o inválido');
-        navigate('/admin/auth/login');
+        navigate('/admin/login');
       } finally {
         setIsValidating(false);
       }
@@ -112,7 +112,7 @@ export function ResetPassword() {
             <Progress percent={100} color="green" />
             <Button
               primary
-              onClick={() => navigate('/admin/auth/login')}
+              onClick={() => window.location.href = 'http://35.225.250.79:3000/admin/login'}
               style={{ marginTop: '20px' }}
             >
               Ir al Login Ahora
@@ -211,7 +211,7 @@ export function ResetPassword() {
           <div style={{ textAlign: 'center', marginTop: '20px' }}>
             <Button
               basic
-              onClick={() => navigate('/admin/auth/login')}
+              onClick={() => navigate('/admin/login')}
               disabled={isSubmitting}
             >
               Volver al Login

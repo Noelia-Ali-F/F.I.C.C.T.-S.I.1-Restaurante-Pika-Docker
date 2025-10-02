@@ -18,14 +18,26 @@ class UserApiViewSet(ModelViewSet):
     permissions_classes = [IsAdminUser]
     serializer_class = UserSerializer
     queryset = User.objects.all()
-    
+
     def create(self, request, *args, **kwargs):
         request.data['password'] = make_password(request.data['password'])
         return super().create(request, *args, **kwargs)
-    
+
     def partial_update(self, request, *args, **kwargs):
         password = request.data.get('password')
         user_being_updated = self.get_object()
+
+        # Proteger al usuario administrador del sistema
+        if user_being_updated.username == 'admin' and user_being_updated.email == 'admin@restaurantepika.com':
+            # Permitir cambio de contraseña pero no de otros campos críticos
+            if 'is_active' in request.data and not request.data['is_active']:
+                return Response({
+                    'error': 'No se puede desactivar al usuario administrador del sistema'
+                }, status=status.HTTP_403_FORBIDDEN)
+            if 'is_staff' in request.data and not request.data['is_staff']:
+                return Response({
+                    'error': 'No se puede quitar privilegios de staff al usuario administrador del sistema'
+                }, status=status.HTTP_403_FORBIDDEN)
 
         if password:
             # Registrar cambio de contraseña en la bitácora
@@ -44,6 +56,17 @@ class UserApiViewSet(ModelViewSet):
             request.data['password'] = user_being_updated.password
 
         return super().update(request, *args, **kwargs)
+
+    def destroy(self, request, *args, **kwargs):
+        user_to_delete = self.get_object()
+
+        # Proteger al usuario administrador del sistema
+        if user_to_delete.username == 'admin' and user_to_delete.email == 'admin@restaurantepika.com':
+            return Response({
+                'error': 'No se puede eliminar al usuario administrador del sistema'
+            }, status=status.HTTP_403_FORBIDDEN)
+
+        return super().destroy(request, *args, **kwargs)
     
 class UserView(APIView):
     permission_classes = [IsAuthenticated]

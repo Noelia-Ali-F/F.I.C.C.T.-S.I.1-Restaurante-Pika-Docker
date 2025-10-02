@@ -275,6 +275,10 @@ EMAIL_USE_SSL = False  # Usar TLS es más rápido que SSL
 EMAIL_CONNECTION_TIMEOUT = 5  # Timeout de conexión más rápido
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@restaurante-pika.com')
 
-# Para desarrollo, usar console backend si no hay configuración SMTP
-if not EMAIL_HOST_USER and DEBUG:
+# Para desarrollo, usar console backend si no hay configuración SMTP válida
+# Esto mostrará los emails en los logs del contenedor Docker
+if not EMAIL_HOST_USER or EMAIL_HOST_USER == 'your-email@gmail.com':
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+    print("⚠️  EMAIL: Usando console backend (emails se mostrarán en logs)")
+elif DEBUG:
+    print(f"✓ EMAIL: Configurado SMTP con {EMAIL_HOST_USER}")

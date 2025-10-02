@@ -30,16 +30,16 @@ export function UsersAdmin() {
 
   const addUser = () => {
     setTitleModal('Nuevo usuario');
-    setContentModal(<AddEditUserForm onClose={openCloseModal} onRefetch={onRefetch}/>);
+    setContentModal(<AddEditUserForm onClose={openCloseModal} onRefetch={async () => await getUsers()}/>);
     openCloseModal();
-    
+
   };
 
   const updateUser = (data) => {
     setTitleModal('Actualizar usuario');
-    setContentModal(<AddEditUserForm onClose={openCloseModal} onRefetch={onRefetch} user={data}/>);
+    setContentModal(<AddEditUserForm onClose={openCloseModal} onRefetch={async () => await getUsers()} user={data}/>);
     openCloseModal();
-    
+
   };
 
   const onDeleteUser = (data) => {
@@ -57,7 +57,8 @@ export function UsersAdmin() {
       console.log('User deleted successfully');
       setShowDeleteModal(false);
       setUserToDelete(null);
-      onRefetch();
+      // Forzar recarga inmediata de usuarios
+      await getUsers();
     } catch (error) {
       console.error('Error deleting user:', error);
       alert('Error al eliminar el usuario: ' + error.message);
