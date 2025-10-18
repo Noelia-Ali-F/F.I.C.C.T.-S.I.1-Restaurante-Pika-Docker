@@ -54,6 +54,11 @@ function MenuLeft(props){
                 <span className="text">Productos</span>
             </Menu.Item>
 
+            <Menu.Item as={Link} to={'/admin/insumos'} active={pathname === '/admin/insumos'}>
+                <Icon name='box'/>
+                <span className="text">Insumos</span>
+            </Menu.Item>
+
             <Menu.Item as={Link} to={'/admin/bitacora'} active={pathname === '/admin/bitacora'}>
                 <Icon name='clipboard list'/>
                 <span className="text">Bitácora</span>

@@ -75,7 +75,17 @@ class AuditLogMiddleware(MiddlewareMixin):
                 'PUT': 'UPDATE_ORDER',
                 'PATCH': 'UPDATE_ORDER',
                 'DELETE': 'DELETE_ORDER'
-            }
+            },
+            # Insumos
+            r'^/api/insumos/$': {
+                'POST': 'CREATE_INSUMO',
+                'GET': 'VIEW_INSUMOS'
+            },
+            r'^/api/insumos/\d+/$': {
+                'PUT': 'UPDATE_INSUMO',
+                'PATCH': 'UPDATE_INSUMO',
+                'DELETE': 'DELETE_INSUMO'
+            },
         }
 
         for pattern, action_config in action_mapping.items():
