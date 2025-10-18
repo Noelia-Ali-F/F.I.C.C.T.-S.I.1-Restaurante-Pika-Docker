@@ -5,3 +5,4 @@ export * from './HeaderPage';
 
 export * from './Users';
 export * from './AuditLogs';
+export * from './Insumos';

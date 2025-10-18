@@ -22,6 +22,7 @@ from drf_yasg import openapi
 
 from users.api.router import router_user
 from bitacora.api.router import router_bitacora
+from insumos.api.router import router_insumos
 
 schema_view = get_schema_view(
    openapi.Info(
@@ -43,5 +44,6 @@ urlpatterns = [
     path('api/', include(router_user.urls)),
     path('api/', include('users.api.router')),
     path('api/', include(router_bitacora.urls)),
+    path('api/', include(router_insumos.urls)),
     path('api/newsletter/', include('newsletter.api.router')),
 ]
